@@ -3,9 +3,9 @@
 
 **Name:** Jigyasa Somani
 
-**Server:** ISAAC, sphinx
+**Server:** Sphinx
 
-**Course:** EPP 622 - Bioinformatics Applications
+**Repository URL:** https://github.com/jsomani31/EPP622-Test2/wiki
 
 ## Setup
 
