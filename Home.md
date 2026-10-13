@@ -986,39 +986,30 @@ Filtering can improve SNP-calling accuracy by removing low-quality variants and 
 
 **Pending: IGV/JBrowse inspection.**
 
-The evaluation script generated the following files that can be used to select variants:
-
-- `05_evaluation/Sample_B_raw_false_positives.tsv`
-- `05_evaluation/Sample_D_raw_false_positives.tsv`
-- `05_evaluation/Sample_A_raw_false_negatives.tsv`
-- `05_evaluation/Sample_C_raw_false_negatives.tsv`
-
-For each selected variant, I will record its chromosome and coordinate, include an IGV or JBrowse screenshot, and explain the likely cause based on the aligned reads.
-
 ## AI Analysis - Pipeline Audit
 
-**Model used:** [Enter the model used for the original pipeline]
+**Model used:** [TBD]
 
-**Date generated:** [Enter original generation date]
+**Date generated:** [TBD]
 
-**Exact prompt:** [Paste the original prompt]
+**Exact prompt:** [TBD]
 
 ### Three things it got right
 
-[To be completed after reviewing the original AI-generated pipeline.]
+[TBD]
 
 ### Three things I did not understand and wanted to learn more about
 
-[To be completed after reviewing the original AI-generated pipeline.]
+[TBD]
 
 ### How specifically would I assess the results of this pipeline for accuracy?
 
-[Compare the original pipeline's planned evaluation methods with the actual truth-set comparison, false positives, false negatives, genotype concordance, and coverage results.]
+[TBD]
 
 ### What did the labs teach me that mattered for evaluating the AI-generated code?
 
-[Discuss the concepts learned in the labs, supported by specific differences between the original pipeline and the commands actually used.]
+[TBD]
 
 ### What is the value of learning about a computational genomics task before using AI for it?
 
-[Complete after reviewing the original pipeline and reflecting on which commands required manual verification or correction.]
+[TBD]
