@@ -953,25 +953,6 @@ The complete output is saved in `directory_structure.txt`. The main analysis fol
 
 The evaluation showed that Samples A and C had the highest accuracy. Sample B had lower recall and more false positives in the raw VCF, while Sample D performed very poorly because of insufficient sequencing data. Stringent filtering reduced the number of variants but also increased false negatives, particularly in Samples B and D.
 
-### Additional genotyping results
-
-| Sample | Filter | Het recall | Hom recall | GT concordance | Ref dropout | Allelic dropout | Indels |
-|---|---|---:|---:|---:|---:|---:|---:|
-| A | Raw | 0.9641 | 0.9731 | 0.9998 | 1 | 106 | 0 |
-| A | Gentle | 0.9597 | 0.9726 | 0.9998 | 1 | 119 | 0 |
-| A | Strict | 0.9353 | 0.9487 | 0.9998 | 1 | 191 | 0 |
-| B | Raw | 0.6114 | 0.9394 | 0.9026 | 363 | 1148 | 0 |
-| B | Gentle | 0.2756 | 0.3470 | 0.9849 | 23 | 2140 | 0 |
-| B | Strict | 0.0098 | 0.0122 | 1.0000 | 0 | 2925 | 0 |
-| C | Raw | 0.9584 | 0.9731 | 0.9992 | 4 | 123 | 0 |
-| C | Gentle | 0.9475 | 0.9702 | 0.9994 | 3 | 155 | 0 |
-| C | Strict | 0.9012 | 0.9174 | 0.9998 | 1 | 292 | 0 |
-| D | Raw | 0.0003 | 0.0005 | 1.0000 | 0 | 2953 | 0 |
-| D | Gentle | 0.0003 | 0.0000 | 1.0000 | 0 | 2953 | 0 |
-| D | Strict | 0.0000 | 0.0000 | N/A | 0 | 2954 | 0 |
-
-The difference between heterozygous and homozygous recall was especially noticeable in Sample B. Low sequencing depth made it harder to detect both alleles at heterozygous positions. The raw Sample B results also showed 363 reference-dropout cases. This demonstrates how sequencing depth can affect both SNP detection and correct genotype identification.
-
 ## Assignment Analysis - Questions to Answer
 
 ### How did samples differ from each other in read count versus read quality? Why does each matter for SNP calling?
