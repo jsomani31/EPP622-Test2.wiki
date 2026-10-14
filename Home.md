@@ -488,7 +488,7 @@ do
         04_bcftools/stringent/Sample_${SAMPLE}.stringent.vcf.gz
 done
 ```
-
+**Run the script**
 ```bash
 bash 04_bcftools/04_filter_snps.sh
 ```
@@ -924,32 +924,42 @@ Filtering can improve SNP-calling accuracy by removing low-quality variants and 
 
 ### Pick two false negatives and two false positives.
 
-**Pending: IGV/JBrowse inspection.**
+**Working on it**
 
 ## AI Analysis - Pipeline Audit
 
-**Model used:** [TBD]
+**Model used:** **Claude Sonnet 5 (Anthropic), accessed via the Claude web/app chat
+interface**
 
-**Date generated:** [TBD]
+**Date generated:** **September 14, 2026**
 
-**Exact prompt:** [TBD]
+**Exact prompt:** Write me a complete short-read SNP calling pipeline for a haploid fungal genome,
+starting from paired-end FASTQ files and ending with a filtered VCF file. Include all
+required steps, software and tools and command-line commands in the correct order.
+Assume I have a reference genome FASTA file and paired reads named
+sample_R1.fastq.gz and sample_R2.fastq.gz. Include read quality control, trimming if
+appropriate, reference preparation, read alignment, BAM processing, variant calling
+with the correct haploid ploidy setting and SNP filtering. Make the pipeline complete
+and directly runnable on a Linux command line. Do not omit commands or replace
+them with descriptions. 
+
 
 ### Three things it got right
 
-[TBD]
+**Working**
 
 ### Three things I did not understand and wanted to learn more about
 
-[TBD]
+**Working**
 
 ### How specifically would I assess the results of this pipeline for accuracy?
 
-[TBD]
+Working
 
 ### What did the labs teach me that mattered for evaluating the AI-generated code?
 
-[TBD]
+**Working**
 
 ### What is the value of learning about a computational genomics task before using AI for it?
 
-[TBD]
+**Working**
