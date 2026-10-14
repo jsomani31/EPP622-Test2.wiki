@@ -946,20 +946,20 @@ them with descriptions.
 
 ### Three things it got right
 
-**Working**
+**Working on it**
 
 ### Three things I did not understand and wanted to learn more about
 
-**Working**
+**Working on it**
 
 ### How specifically would I assess the results of this pipeline for accuracy?
 
-Working
+**Working on it**
 
 ### What did the labs teach me that mattered for evaluating the AI-generated code?
 
-**Working**
+**Working on it**
 
 ### What is the value of learning about a computational genomics task before using AI for it?
 
-**Working**
+**Working on it**
