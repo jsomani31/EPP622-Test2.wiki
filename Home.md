@@ -68,7 +68,7 @@ conda activate snps
 **Create a directory to store FastQC and MultiQC results.**
 
 ```bash
-mkdir -p 01_fastqc
+mkdir 01_fastqc
 ```
 
 **Move into the FastQC directory.**
