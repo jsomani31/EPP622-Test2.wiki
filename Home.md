@@ -305,7 +305,7 @@ All four samples produced sorted BAM files and their corresponding `.bai` index 
 
 Next, Calculated alignment statistics using samtools flagstat, stats, and coverage.
 
-I created a second script:
+Created a second script:
 
 ```bash
 mkdir -p 03_bwamem2/stats
@@ -360,7 +360,7 @@ done
 
 ### Results
 
-MultiQC report path and name: `03_bwamem2/multiqc_report.html`
+MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/jsomani/test2/03_bwamem2/multiqc_report.html`
 
 | **Sample** | **% mapped** | **% properly paired** | **Mean depth** |
 | ---------- | ------------ | --------------------- | -------------- |
