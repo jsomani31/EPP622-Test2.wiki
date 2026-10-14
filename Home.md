@@ -12,7 +12,7 @@
 **Create the Test 2 working directory.**
 
 ```bash
-mkdir -p /lustre/isaac24/proj/UTK0505/jsomani/test2
+mkdir /lustre/isaac24/proj/UTK0505/jsomani/test2
 ```
 
 **Move into the working directory.**
@@ -24,30 +24,35 @@ cd /lustre/isaac24/proj/UTK0505/jsomani/test2
 **Create directories to organize the input files.**
 
 ```bash
-mkdir -p raw_data ref check
+mkdir raw_data ref check reads
 ```
 
+### Copying the Input Files
+
+**Copy the sequencing reads, reference genome, and evaluation files into my personal Test 2 directory.**
+
+**Copy the paired-end sequencing reads into the `reads` directory.**
+
+```bash
+cp /lustre/isaac24/proj/UTK0505/test2/reads/* /lustre/isaac24/proj/UTK0505/jsomani/test2/reads/
+```
+
+**Copy the reference genome files into the `ref` directory.**
+
+```bash
+cp /lustre/isaac24/proj/UTK0505/test2/ref/* /lustre/isaac24/proj/UTK0505/jsomani/test2/ref/
+```
+
+**Copy the evaluation files into the `check` directory.**
+
+```bash
+cp /lustre/isaac24/proj/UTK0505/test2/check/* /lustre/isaac24/proj/UTK0505/jsomani/test2/check/
+```
 **Create symbolic links to the eight supplied FASTQ files.**
 
 ```bash
 ln -s /lustre/isaac24/proj/UTK0505/test2/reads/*fastq.gz raw_data/
 ```
-
-**Check the supplied yeast reference genome and index files in the ref directory.**
-
-```bash
-ls -lh ref/
-```
-
-The reference genome `sacCer3.fa` and its index files were already present in the `ref` directory.
-
-**Check the files provided for SNP evaluation.**
-
-```bash
-ls -lh check/
-```
-
-The `check` directory contains `evaluate_snps_v4.py` and `truth_snps.vcf`.
 
 ## Step 1: Quality Control (FastQC + MultiQC)
 
