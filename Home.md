@@ -382,7 +382,7 @@ The results show that a high mapping percentage does not necessarily mean a samp
 
 Used `bcftools mpileup` to collect information about the aligned reads at each genomic position and `bcftools call` to identify variants. Performed variant calling separately for Samples A, B, C, and D.
 
-**Create the variant-calling script using nano.**
+**Create the variant-calling script**
 
 ```bash
 nano 04_bcftools/04_call_snps.sh
