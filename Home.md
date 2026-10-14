@@ -455,9 +455,11 @@ Gentle filtering excluded variants with a QUAL score below 20 or a total site de
 
 Stringent filtering excluded variants with a QUAL score below 30, a total site depth below 10, or a site-level mapping quality below 40.
 
+**Create filtering script**
 ```bash
-bash 04_bcftools/04_filter_snps.sh
+nano 04_bcftools/04_filter_snps.sh
 ```
+**The script content**
 
 ```bash
 #!/bin/bash
@@ -487,6 +489,10 @@ do
 done
 ```
 
+```bash
+bash 04_bcftools/04_filter_snps.sh
+```
+
 Generated bcftools statistics for all filtering levels.
 
 ```bash
@@ -506,11 +512,23 @@ multiqc 04_bcftools/stats/ -o 04_bcftools/stats/
 
 ### Results
 
-Gentle filtering stats reports: `04_bcftools/stats/Sample_A.gentle.stats.txt` through `Sample_D.gentle.stats.txt`
+**Gentle filtering statistics reports:**
 
-Stringent filtering stats reports: `04_bcftools/stats/Sample_A.stringent.stats.txt` through `Sample_D.stringent.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_A.gentle.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_B.gentle.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_C.gentle.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_D.gentle.stats.txt`
 
-Combined MultiQC report: `04_bcftools/stats/multiqc_report.html`
+**Stringent filtering statistics reports:**
+
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_A.stringent.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_B.stringent.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_C.stringent.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_D.stringent.stats.txt`
+
+**Combined MultiQC report:**
+
+`/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/multiqc_report.html`
 
 | Sample | VCF | Number of SNPs |
 |---|---|---:|
