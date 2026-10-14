@@ -157,7 +157,7 @@ conda activate snps
 **Create directories for the trimmed FASTQ files, fastp reports, and quality-control results.**
 
 ```bash
-mkdir -p 02_fastp/trimmed 02_fastp/reports 02_fastp/trimmed_qc
+mkdir 02_fastp/trimmed 02_fastp/reports 02_fastp/trimmed_qc
 ```
 
 **Create a Bash script to run fastp on all four samples.**
