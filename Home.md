@@ -663,7 +663,32 @@ The complete output is saved in `directory_structure.txt`. The main analysis fol
 │   │   ├── Sample_C.fastp.html
 │   │   ├── Sample_C.fastp.json
 │   │   ├── Sample_D.fastp.html
-│   │   └── Sample_D.fastp.json
+│   │   ├── Sample_D.fastp.json
+│   │   ├── multiqc_data
+│   │   │   ├── fastp-insert-size-plot.txt
+│   │   │   ├── fastp-seq-content-gc-plot_Read_1_After_filtering.txt
+│   │   │   ├── fastp-seq-content-gc-plot_Read_1_Before_filtering.txt
+│   │   │   ├── fastp-seq-content-gc-plot_Read_2_After_filtering.txt
+│   │   │   ├── fastp-seq-content-gc-plot_Read_2_Before_filtering.txt
+│   │   │   ├── fastp-seq-content-n-plot_Read_1_After_filtering.txt
+│   │   │   ├── fastp-seq-content-n-plot_Read_1_Before_filtering.txt
+│   │   │   ├── fastp-seq-content-n-plot_Read_2_After_filtering.txt
+│   │   │   ├── fastp-seq-content-n-plot_Read_2_Before_filtering.txt
+│   │   │   ├── fastp-seq-quality-plot_Read_1_After_filtering.txt
+│   │   │   ├── fastp-seq-quality-plot_Read_1_Before_filtering.txt
+│   │   │   ├── fastp-seq-quality-plot_Read_2_After_filtering.txt
+│   │   │   ├── fastp-seq-quality-plot_Read_2_Before_filtering.txt
+│   │   │   ├── fastp_filtered_reads_plot.txt
+│   │   │   ├── llms-full.txt
+│   │   │   ├── multiqc.log
+│   │   │   ├── multiqc.parquet
+│   │   │   ├── multiqc_citations.txt
+│   │   │   ├── multiqc_data.json
+│   │   │   ├── multiqc_fastp.txt
+│   │   │   ├── multiqc_general_stats.txt
+│   │   │   ├── multiqc_software_versions.txt
+│   │   │   └── multiqc_sources.txt
+│   │   └── multiqc_report.html
 │   ├── trimmed
 │   │   ├── Sample_A_R1.trimmed.fastq.gz
 │   │   ├── Sample_A_R2.trimmed.fastq.gz
@@ -865,6 +890,7 @@ The complete output is saved in `directory_structure.txt`. The main analysis fol
 │   ├── evaluate_snps_v4.py
 │   └── truth_snps.vcf
 ├── directory_structure.txt
+├── directory_structure_wiki.txt
 ├── raw_data
 │   ├── Sample_A_R1.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_A_R1.fastq.gz
 │   ├── Sample_A_R2.fastq.gz -> /lustre/isaac24/proj/UTK0505/test2/reads/Sample_A_R2.fastq.gz
@@ -891,6 +917,7 @@ The complete output is saved in `directory_structure.txt`. The main analysis fol
     ├── sacCer3.fa.bwt.2bit.64
     ├── sacCer3.fa.fai
     └── sacCer3.fa.pac
+
 ```
 
 ## Results
