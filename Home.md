@@ -366,7 +366,7 @@ MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/jsomani/test2/03_bwa
 | ---------- | ------------ | --------------------- | -------------- |
 | A | 100.00% | 100.00% | 19.9954× |
 | B | 100.00% | 100.00% | 3.9992× |
-| C | 100.00% | 100.00% | 16.4439× |
+| C | 100.00% | 99.99% (~100) | 16.4439× |
 | D | 100.00% | 100.00% | 0.0042× |
 
 All four samples showed a 100% mapping rate for the reads remaining after trimming. Sample A had approximately 20× mean depth, while Sample B had lower depth of approximately 4×, which may affect SNP detection. Sample C maintained approximately 16.4× depth after trimming.
