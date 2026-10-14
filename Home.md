@@ -425,14 +425,16 @@ done
 
 ### Results
 
-bcftools stats report paths:
+**bcftools statistics report paths:**
 
-- `04_bcftools/stats/Sample_A.raw.stats.txt`
-- `04_bcftools/stats/Sample_B.raw.stats.txt`
-- `04_bcftools/stats/Sample_C.raw.stats.txt`
-- `04_bcftools/stats/Sample_D.raw.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_A.raw.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_B.raw.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_C.raw.stats.txt`
+- `/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/Sample_D.raw.stats.txt`
 
-Combined MultiQC report: `04_bcftools/stats/multiqc_report.html`
+**Combined MultiQC report:**
+
+`/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/stats/multiqc_report.html`
 
 | Sample | Raw SNPs |
 |---|---:|
