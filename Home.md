@@ -263,16 +263,16 @@ Sample D experienced severe read loss after quality filtering. Only 718 reads re
 
 ### Commands
 
-I aligned the trimmed paired-end reads from Samples A, B, C, and D to the yeast reference genome (`sacCer3.fa`) using bwa-mem2. I used a Bash loop to process all four samples, then sorted and indexed the BAM files using samtools.
+Aligned the trimmed paired-end reads from Samples A, B, C, and D to the yeast reference genome (`sacCer3.fa`) using bwa-mem2. Used a Bash loop to process all four samples, then sorted and indexed the BAM files using samtools.
 
-First, I created the alignment script:
+First, created the alignment script:
 
 ```bash
 mkdir -p 03_bwamem2
 nano 03_bwamem2/03_run_alignment.sh
 ```
 
-The script contained:
+The script content:
 
 ```bash
 #!/bin/bash
@@ -294,7 +294,7 @@ do
 done
 ```
 
-I ran the script and checked the output files:
+Ran the script and checked the output files:
 
 ```bash
 bash 03_bwamem2/03_run_alignment.sh
@@ -303,7 +303,7 @@ ls -lh 03_bwamem2/
 
 All four samples produced sorted BAM files and their corresponding `.bai` index files.
 
-Next, I calculated alignment statistics using samtools flagstat, stats, and coverage.
+Next, Calculated alignment statistics using samtools flagstat, stats, and coverage.
 
 I created a second script:
 
@@ -312,7 +312,7 @@ mkdir -p 03_bwamem2/stats
 nano 03_bwamem2/03_run_stats.sh
 ```
 
-The script contained:
+The script content:
 
 ```bash
 #!/bin/bash
@@ -336,19 +336,19 @@ do
 done
 ```
 
-I executed the statistics script:
+Executed the statistics script:
 
 ```bash
 bash 03_bwamem2/03_run_stats.sh
 ```
 
-I generated a MultiQC report to summarize the alignment results:
+Generated a MultiQC report to summarize the alignment results:
 
 ```bash
 multiqc 03_bwamem2/stats/ -o 03_bwamem2/
 ```
 
-I calculated the genome-wide mean depth using the samtools coverage output, weighting each reference sequence by its length:
+Calculated the genome-wide mean depth using the samtools coverage output, weighting each reference sequence by its length:
 
 ```bash
 for SAMPLE in A B C D
@@ -380,7 +380,7 @@ The results show that a high mapping percentage does not necessarily mean a samp
 
 ### Commands
 
-I used `bcftools mpileup` to collect information about the aligned reads at each genomic position and `bcftools call` to identify variants. I performed variant calling separately for Samples A, B, C, and D.
+Used `bcftools mpileup` to collect information about the aligned reads at each genomic position and `bcftools call` to identify variants. Performed variant calling separately for Samples A, B, C, and D.
 
 ```bash
 bash 04_bcftools/04_call_snps.sh
@@ -406,7 +406,7 @@ do
 done
 ```
 
-I generated bcftools statistics for each raw VCF using:
+Generated bcftools statistics for each raw VCF using:
 
 ```bash
 for SAMPLE in A B C D
@@ -440,7 +440,7 @@ Samples A and C produced SNP counts close to the 5,000 SNPs present in the truth
 
 ### Commands
 
-I applied gentle and stringent filtering to compare how different filtering thresholds affected SNP detection.
+Applied gentle and stringent filtering to compare how different filtering thresholds affected SNP detection.
 
 Gentle filtering excluded variants with a QUAL score below 20 or a total site depth below 5.
 
@@ -478,7 +478,7 @@ do
 done
 ```
 
-I generated bcftools statistics for all filtering levels.
+Generated bcftools statistics for all filtering levels.
 
 ```bash
 for SAMPLE in A B C D
@@ -524,7 +524,7 @@ Samples A and C retained most SNPs after filtering. Sample B lost a large number
 
 ### Commands
 
-I used the provided evaluation script to compare my SNP calls against the truth dataset containing 5,000 known SNPs.
+Used the provided evaluation script to compare my SNP calls against the truth dataset containing 5,000 known SNPs.
 
 Evaluation script: [evaluate_snps_v4.py](https://github.com/mestato/EPP622_2026/wiki/Test-2:-A-celebration-of-your-new-SNP-calling-expertise)
 
