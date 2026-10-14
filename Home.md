@@ -553,13 +553,12 @@ Samples A and C retained most SNPs after filtering. Sample B lost a large number
 
 Used the provided evaluation script to compare my SNP calls against the truth dataset containing 5,000 known SNPs.
 
-Evaluation script: [evaluate_snps_v4.py](https://github.com/mestato/EPP622_2026/wiki/Test-2:-A-celebration-of-your-new-SNP-calling-expertise)
-
-Truth dataset: `check/truth_snps.vcf` (provided with the assignment).
+**Create the evaluation script**
 
 ```bash
-bash 05_evaluation/05_evaluate_snps.sh
+nano 05_evaluation/05_evaluate_snps.sh
 ```
+**The script content**
 
 ```bash
 #!/bin/bash
@@ -597,7 +596,10 @@ do
         --bam 03_bwamem2/Sample_${SAMPLE}.sorted.bam
 done
 ```
-
+**Run the script**
+```bash
+bash 05_evaluation/05_evaluate_snps.sh
+```
 
 ## Directory structure
 
