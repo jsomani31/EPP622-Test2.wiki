@@ -1,4 +1,5 @@
 
+
 # Lab Notebook Wiki - Test 2
 
 **Name:** Jigyasa Somani
@@ -48,6 +49,7 @@ cp /lustre/isaac24/proj/UTK0505/test2/ref/* /lustre/isaac24/proj/UTK0505/jsomani
 ```bash
 cp /lustre/isaac24/proj/UTK0505/test2/check/* /lustre/isaac24/proj/UTK0505/jsomani/test2/check/
 ```
+
 **Create symbolic links to the eight supplied FASTQ files.**
 
 ```bash
@@ -87,16 +89,14 @@ nano 01_run_fastqc.sh
 
 ```bash
 #!/bin/bash
-
 for FILE in ../raw_data/*fastq.gz
 do
     fastqc -t 2 "$FILE" -o .
 done
-
 multiqc . -o .
 ```
 
-**Run the Bash script.**
+**Execute the Bash script.**
 
 ```bash
 bash 01_run_fastqc.sh
@@ -126,10 +126,15 @@ This command gives the total reads, total bases, and average read length for eac
 `/lustre/isaac24/proj/UTK0505/jsomani/test2/01_fastqc/multiqc_report.html`
 
 | **Sample** | **Total reads (R1 + R2)** | **Total bases (R1 + R2)** | **Quality issues?** |
+
 | ---------- | -----------------------: | -----------------------: | ------------------- |
+
 | A | 1,609,300 | 241,395,000 | No major quality issues |
+
 | B | 321,860 | 48,279,000 | Low read count; potentially low coverage |
+
 | C | 1,609,300 | 241,395,000 | Adapter contamination and poly-G issues |
+
 | D | 1,609,300 | 241,395,000 | Low sequencing quality |
 
 **Observations:**
@@ -142,101 +147,138 @@ Sample C showed adapter contamination and poly-G issues, indicating the need for
 
 Sample D showed low sequencing quality, which may affect subsequent alignment and SNP calling.
 
-
 ## Step 2: Read Trimming and Filtering (fastp)
 
 ### Commands
 
-**Return to the Test 2 working directory and activate the environment:**
+**Move into the Test 2 working directory and activate the SNP calling environment.**
 
 ```bash
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
 conda activate snps
+```
+
+**Create directories for the trimmed FASTQ files, fastp reports, and quality-control results.**
+
+```bash
 mkdir -p 02_fastp/trimmed 02_fastp/reports 02_fastp/trimmed_qc
 ```
 
-**Create the corrected fastp script:**
+**Create a Bash script to run fastp on all four samples.**
 
 ```bash
 nano 02_fastp/02_run_fastp.sh
 ```
 
-**Script content:**
+**The following script uses a loop to process Samples A, B, C, and D. Paired-end adapter detection and poly-G trimming were enabled. Quality and length filtering were disabled to preserve low-quality reads in Sample D while trimming adapters and poly-G tails.**
 
 ```bash
 #!/bin/bash
 set -e
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
-mkdir -p 02_fastp/trimmed 02_fastp/reports
 for SAMPLE in A B C D
 do
     fastp \
-      -i raw_data/Sample_${SAMPLE}_R1.fastq.gz \
-      -I raw_data/Sample_${SAMPLE}_R2.fastq.gz \
-      -o 02_fastp/trimmed/Sample_${SAMPLE}_R1.trimmed.fastq.gz \
-      -O 02_fastp/trimmed/Sample_${SAMPLE}_R2.trimmed.fastq.gz \
-      --detect_adapter_for_pe \
-      --trim_poly_g \
-      --disable_quality_filtering \
-      --disable_length_filtering \
-      --thread 2 \
-      --html 02_fastp/reports/Sample_${SAMPLE}.fastp.html \
-      --json 02_fastp/reports/Sample_${SAMPLE}.fastp.json
+        -i raw_data/Sample_${SAMPLE}_R1.fastq.gz \
+        -I raw_data/Sample_${SAMPLE}_R2.fastq.gz \
+        -o 02_fastp/trimmed/Sample_${SAMPLE}_R1.trimmed.fastq.gz \
+        -O 02_fastp/trimmed/Sample_${SAMPLE}_R2.trimmed.fastq.gz \
+        --detect_adapter_for_pe \
+        --trim_poly_g \
+        --disable_quality_filtering \
+        --disable_length_filtering \
+        --thread 2 \
+        --html 02_fastp/reports/Sample_${SAMPLE}.fastp.html \
+        --json 02_fastp/reports/Sample_${SAMPLE}.fastp.json
 done
 ```
 
-The loop processes the four paired-end samples. I retained paired-end adapter detection and poly-G trimming but disabled quality and length filtering after the original settings removed almost all Sample D reads.
-
-**Run fastp and post-trimming QC:**
+**Execute the fastp script.**
 
 ```bash
 bash 02_fastp/02_run_fastp.sh
-fastqc -t 2 02_fastp/trimmed/*.fastq.gz -o 02_fastp/trimmed_qc/
-multiqc 02_fastp/trimmed_qc/ -o 02_fastp/trimmed_qc/ -f
 ```
 
-**Count reads and bases in the trimmed FASTQ files:**
+**Check the trimmed FASTQ files and fastp reports.**
 
 ```bash
-for f in 02_fastp/trimmed/*.fastq.gz; do
-    echo -ne "$f\t"
-    zcat "$f" | awk 'NR%4==2{r++; b+=length($0)} END{printf "%d\t%d\t%.1f\n",r,b,b/r}'
+ls -lh 02_fastp/trimmed/
+ls -lh 02_fastp/reports/
+```
+
+**Run FastQC on the trimmed FASTQ files to examine their quality after trimming.**
+
+```bash
+fastqc -t 2 02_fastp/trimmed/*.fastq.gz -o 02_fastp/trimmed_qc/
+```
+
+**Generate a MultiQC report using only the trimmed-read FastQC results, without including the fastp JSON files.**
+
+```bash
+multiqc 02_fastp/trimmed_qc/ -o 02_fastp/trimmed_qc/
+```
+
+**Move into the trimmed reads directory to calculate the exact number of reads, total bases, and average read length.**
+
+```bash
+cd /lustre/isaac24/proj/UTK0505/jsomani/test2/02_fastp/trimmed
+```
+
+**Count the reads, bases, and average read length for each trimmed FASTQ file.**
+
+```bash
+for f in *.fastq.gz; do
+  echo -ne "$f\t"
+  zcat "$f" | awk 'NR%4==2{r++; b+=length($0)} END{printf "%d\t%d\t%.1f\n", r, b, b/r}'
 done | column -t
 ```
 
+This command gives the total reads, total bases, and average read length for each file. R1 and R2 values were combined for each sample.
+
 ### Results
 
-**Post-trimming MultiQC:** `02_fastp/trimmed_qc/multiqc_report.html`
+**MultiQC report path and name:**
 
-*Read counts combine R1 and R2.*
+`/lustre/isaac24/proj/UTK0505/jsomani/test2/02_fastp/trimmed_qc/multiqc_report.html`
 
-| Sample | Reads before | Reads after | Reads retained |
-|---|---:|---:|---:|
-| A | 1,609,300 | 1,609,300 | 100% |
-| B | 321,860 | 321,860 | 100% |
-| C | 1,609,300 | 1,577,258 | 98.01% |
-| D | 1,609,300 | 1,609,300 | 100% |
+For each sample, R1 and R2 reads were added together.
 
-### Observations
+| **Sample** | **Reads before** | **Reads after** | **Mean length before** | **Mean length after** |
 
-In my original analysis, Sample D retained only 718 reads after trimming. The previous script used `--qualified_quality_phred 20` and `--length_required 30`, which led to excessive read removal. I corrected the script to retain low-quality reads for downstream analysis while still trimming adapters and poly-G tails.
+| ---------- | ----------------: | ---------------: | ----------------------: | ---------------------: |
 
-Samples A and B retained all reads. Sample C retained 98.01% of its reads, with 32,042 reads removed due to adapter dimers. Sample D retained all 1,609,300 reads. However, its read quality remained low: approximately 48.94% of bases were Q20 or higher, and 16.59% were Q30 or higher. Retaining these reads restored coverage; it did not improve their original base-call quality.
+| A | 1,609,300 | 1,609,300 | 150 bp | 150.0 bp |
 
----
+| B | 321,860 | 321,860 | 150 bp | 150.0 bp |
+
+| C | 1,609,300 | 1,577,258 | 150 bp | 125.9 bp |
+
+| D | 1,609,300 | 1,609,300 | 150 bp | **[Enter corrected mean length from FASTQ count]** |
+
+**Observations:**
+
+Sample A retained all reads after trimming, with almost no change in average read length.
+
+Sample B also retained all reads, but its total read count remained much lower than the other samples.
+
+Sample C lost 32,042 reads after trimming, and the average read length decreased from 150 bp to approximately 125.9 bp. This is consistent with the removal of unwanted sequences, including adapters and poly-G tails.
+
+Sample D initially lost almost all its reads under the earlier quality and length filters. After disabling those filters and retaining adapter/poly-G trimming, all 1,609,300 reads were preserved for downstream alignment. Its low read quality remains important when interpreting SNP calls.
 
 ## Step 3: Alignment (bwa-mem2 + samtools)
 
 ### Commands
 
-**Create the alignment script:**
+Aligned the trimmed paired-end reads from Samples A, B, C, and D to the yeast reference genome (`sacCer3.fa`) using bwa-mem2. Used a Bash loop to process all four samples, then sorted and indexed the BAM files using samtools.
+
+First, created the alignment script:
 
 ```bash
 mkdir -p 03_bwamem2
 nano 03_bwamem2/03_run_alignment.sh
 ```
 
-**Script content:**
+The script content:
 
 ```bash
 #!/bin/bash
@@ -246,29 +288,34 @@ cd /lustre/isaac24/proj/UTK0505/jsomani/test2
 for SAMPLE in A B C D
 do
     bwa-mem2 mem -t 2 \
-      ref/sacCer3.fa \
-      02_fastp/trimmed/Sample_${SAMPLE}_R1.trimmed.fastq.gz \
-      02_fastp/trimmed/Sample_${SAMPLE}_R2.trimmed.fastq.gz \
-    | samtools sort -@ 2 -o 03_bwamem2/Sample_${SAMPLE}.sorted.bam -
+        ref/sacCer3.fa \
+        02_fastp/trimmed/Sample_${SAMPLE}_R1.trimmed.fastq.gz \
+        02_fastp/trimmed/Sample_${SAMPLE}_R2.trimmed.fastq.gz \
+        | samtools sort -@ 2 \
+        -o 03_bwamem2/Sample_${SAMPLE}.sorted.bam -
     samtools index 03_bwamem2/Sample_${SAMPLE}.sorted.bam
 done
 ```
 
-**Run alignment:**
+Ran the script and checked the output files:
 
 ```bash
 bash 03_bwamem2/03_run_alignment.sh
-ls -lh 03_bwamem2/*.sorted.bam*
+ls -lh 03_bwamem2/
 ```
 
-**Create the alignment statistics script:**
+All four samples produced sorted BAM files and their corresponding `.bai` index files.
+
+Next, Calculated alignment statistics using samtools flagstat, stats, and coverage.
+
+Created a second script:
 
 ```bash
 mkdir -p 03_bwamem2/stats
 nano 03_bwamem2/03_run_stats.sh
 ```
 
-**Script content:**
+The script content:
 
 ```bash
 #!/bin/bash
@@ -276,68 +323,83 @@ set -e
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
 for SAMPLE in A B C D
 do
-    samtools flagstat 03_bwamem2/Sample_${SAMPLE}.sorted.bam > 03_bwamem2/stats/Sample_${SAMPLE}.flagstat.txt
-    samtools stats 03_bwamem2/Sample_${SAMPLE}.sorted.bam > 03_bwamem2/stats/Sample_${SAMPLE}.stats.txt
-    samtools coverage 03_bwamem2/Sample_${SAMPLE}.sorted.bam > 03_bwamem2/stats/Sample_${SAMPLE}.coverage.txt
+    samtools flagstat \
+        03_bwamem2/Sample_${SAMPLE}.sorted.bam \
+        > 03_bwamem2/stats/Sample_${SAMPLE}.flagstat.txt
+    samtools stats \
+        03_bwamem2/Sample_${SAMPLE}.sorted.bam \
+        > 03_bwamem2/stats/Sample_${SAMPLE}.stats.txt
+    samtools coverage \
+        03_bwamem2/Sample_${SAMPLE}.sorted.bam \
+        > 03_bwamem2/stats/Sample_${SAMPLE}.coverage.txt
 done
 ```
 
-**Run statistics and MultiQC:**
+Executed the statistics script:
 
 ```bash
 bash 03_bwamem2/03_run_stats.sh
-multiqc 03_bwamem2/stats/ -o 03_bwamem2/ -f
 ```
 
-**Calculate length-weighted mean depth:**
+Generated a MultiQC report to summarize the alignment results:
 
 ```bash
-for SAMPLE in A B C D; do
+multiqc 03_bwamem2/stats/ -o 03_bwamem2/
+```
+
+Calculated the genome-wide mean depth using the samtools coverage output, weighting each reference sequence by its length:
+
+```bash
+for SAMPLE in A B C D
+do
     echo -n "Sample $SAMPLE: "
-    awk 'NR>1 {n+=$3-$2+1; d+=$7*($3-$2+1)} END {printf "%.4f X\n",d/n}' 03_bwamem2/stats/Sample_${SAMPLE}.coverage.txt
+    awk 'NR>1 {length_sum+=$3-$2+1; depth_sum+=$7*($3-$2+1)} END {printf "%.4f X\n",depth_sum/length_sum}' 03_bwamem2/stats/Sample_${SAMPLE}.coverage.txt
 done
 ```
 
 ### Results
 
-**Alignment MultiQC:** `03_bwamem2/multiqc_report.html`
+MultiQC report path and name: `/lustre/isaac24/proj/UTK0505/jsomani/test2/03_bwamem2/multiqc_report.html`
 
-| Sample | Mean depth after correction |
-|---|---:|
-| A | 19.9954× |
-| B | 3.9992× |
-| C | 16.4439× |
-| D | 19.1272× |
+| **Sample** | **% mapped** | **% properly paired** | **Mean depth** |
 
-### Observations
+| ---------- | ------------ | --------------------- | -------------- |
 
-After rerunning alignment with the corrected trimmed reads, Samples A, B, and C had approximately 20×, 4×, and 16.44× mean depth, respectively. Sample D improved from 0.0042× in my previous analysis to 19.1272×. This shows that the original loss of coverage in Sample D was caused by excessive filtering. Sample B still has low coverage, which can affect SNP detection and genotyping even when reads align successfully.
+| A | 100.00% | 100.00% | 19.9954× |
 
----
+| B | 100.00% | 100.00% | 3.9992× |
+
+| C | 100.00% | 100.00% | 16.4439× |
+
+| D | **[Recheck flagstat]** | **[Recheck flagstat]** | 19.1272× |
+
+The mapping and properly paired percentages should be confirmed against the updated alignment reports, especially for Sample D. Sample A had approximately 20× mean depth, while Sample B had lower depth of approximately 4×, which may affect SNP detection. Sample C maintained approximately 16.4× depth after trimming.
+
+After correcting the trimming settings, Sample D had approximately 19.13× mean depth instead of the earlier 0.0042×. Its reads still had low sequencing quality, which could affect variant accuracy.
+
+The results show that a high mapping percentage does not necessarily mean a sample has sufficient coverage for reliable SNP calling.
 
 ## Step 4: Variant Calling (bcftools mpileup + call)
 
 ### Commands
 
-I changed from calling each sample separately to jointly calling all four BAM files.
+Used `bcftools mpileup` to collect information about the aligned reads at each genomic position and `bcftools call` to identify variants. **Performed joint variant calling on Samples A, B, C, and D together**, as requested by the instructor.
 
-**Create the joint-calling script:**
+**Create the variant-calling script**
 
 ```bash
+mkdir -p 04_bcftools
 nano 04_bcftools/04_joint_call.sh
 ```
 
-**Script content:**
+**The Script Content:**
 
 ```bash
 #!/bin/bash
 set -e
 set -o pipefail
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
-bcftools mpileup \
-  -f ref/sacCer3.fa \
-  -a FORMAT/DP,FORMAT/AD \
-  -Ou \
+bcftools mpileup -f ref/sacCer3.fa -a FORMAT/DP,FORMAT/AD -Ou \
   03_bwamem2/Sample_A.sorted.bam \
   03_bwamem2/Sample_B.sorted.bam \
   03_bwamem2/Sample_C.sorted.bam \
@@ -346,307 +408,235 @@ bcftools mpileup \
 bcftools index -t 04_bcftools/joint_samples.vcf.gz
 ```
 
-**Run and inspect the joint VCF:**
+**Run the script**
 
 ```bash
 bash 04_bcftools/04_joint_call.sh
-bcftools query -l 04_bcftools/joint_samples.vcf.gz
-bcftools stats 04_bcftools/joint_samples.vcf.gz > 04_bcftools/joint_samples.stats.txt
+```
+
+Generated bcftools statistics for the raw joint VCF using:
+
+```bash
+bcftools stats 04_bcftools/joint_samples.vcf.gz > 04_bcftools/joint_raw.stats.txt
 ```
 
 ### Results
 
-| Parameter | Result |
-|---|---:|
-| Samples | 4 |
-| Joint variant records | 4,898 |
-| SNP records | 4,898 |
-| Indels | 0 |
-| Multiallelic sites | 0 |
+**bcftools statistics report path:**
 
-**Joint VCF:** `04_bcftools/joint_samples.vcf.gz`
+`/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/joint_raw.stats.txt`
 
-### Observations
+The joint VCF contained **4,898 SNP records**. Joint calling uses information across the four samples rather than calling each sample independently. The original separate-sample SNP counts were replaced with the joint result.
 
-My previous analysis called SNPs independently for each sample. Following feedback, I used one `bcftools mpileup` command on all four sorted BAMs and one `bcftools call` command to generate a joint VCF. The result contained 4,898 SNP sites. Because a joint VCF includes genotypes for all four samples, a record at a site does not necessarily mean that every sample carries the alternative allele. Joint calling improved variant detection for low-coverage Sample B compared with separate calling.
-
----
-
-## Step 5: SNP Filtering (bcftools filter)
+## Step 5: Filtering (bcftools filter)
 
 ### Commands
 
-**Extract single-sample VCFs from the joint VCF:**
+Applied gentle and stringent filtering to compare how different filtering thresholds affected SNP detection.
+
+Gentle filtering excluded variants with a QUAL score below 20 or a **total site depth across all samples** below 5.
+
+Stringent filtering excluded variants with a QUAL score below 30, a **total site depth across all samples** below 10, or a site-level mapping quality below 40.
+
+**Create filtering script**
 
 ```bash
-nano 04_bcftools/05_extract_samples.sh
+nano 04_bcftools/04_filter_joint_snps.sh
 ```
 
-```bash
-#!/bin/bash
-set -e
-cd /lustre/isaac24/proj/UTK0505/jsomani/test2
-for SAMPLE in A B C D
-do
-    bcftools view -s "03_bwamem2/Sample_${SAMPLE}.sorted.bam" \
-      -Oz -o 04_bcftools/Sample_${SAMPLE}.vcf.gz \
-      04_bcftools/joint_samples.vcf.gz
-    bcftools index -t 04_bcftools/Sample_${SAMPLE}.vcf.gz
-done
-```
-
-```bash
-bash 04_bcftools/05_extract_samples.sh
-```
-
-**Create the gentle/stringent filtering script:**
-
-```bash
-nano 04_bcftools/05_filter_snps.sh
-```
+**The script content**
 
 ```bash
 #!/bin/bash
 set -e
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
-for SAMPLE in A B C D
-do
-    bcftools filter -e 'QUAL<20 || FMT/DP<5' \
-      04_bcftools/Sample_${SAMPLE}.vcf.gz \
-      -Oz -o 04_bcftools/Sample_${SAMPLE}.gentle.vcf.gz
-    bcftools index -t 04_bcftools/Sample_${SAMPLE}.gentle.vcf.gz
-
-    bcftools filter -e 'QUAL<30 || FMT/DP<10 || INFO/MQ<40' \
-      04_bcftools/Sample_${SAMPLE}.vcf.gz \
-      -Oz -o 04_bcftools/Sample_${SAMPLE}.stringent.vcf.gz
-    bcftools index -t 04_bcftools/Sample_${SAMPLE}.stringent.vcf.gz
-done
+# Gentle filtering of the joint VCF using total site depth.
+bcftools filter -e 'QUAL<20 || INFO/DP<5' \
+  04_bcftools/joint_samples.vcf.gz \
+  -Oz -o 04_bcftools/joint_gentle.vcf.gz
+bcftools index -t 04_bcftools/joint_gentle.vcf.gz
+# Stringent filtering of the same joint VCF.
+bcftools filter -e 'QUAL<30 || INFO/DP<10 || INFO/MQ<40' \
+  04_bcftools/joint_samples.vcf.gz \
+  -Oz -o 04_bcftools/joint_stringent.vcf.gz
+bcftools index -t 04_bcftools/joint_stringent.vcf.gz
 ```
+
+**Run the script**
 
 ```bash
-bash 04_bcftools/05_filter_snps.sh
+bash 04_bcftools/04_filter_joint_snps.sh
 ```
 
-The numerical filtering thresholds were retained from my original analysis. Because the VCFs came from joint calling, I used `FMT/DP` to apply a per-sample depth requirement rather than `INFO/DP`, which is site-level depth.
+Generated bcftools statistics for all filtering levels.
+
+```bash
+for TYPE in raw gentle stringent; do
+  case "$TYPE" in
+    raw) VCF=04_bcftools/joint_samples.vcf.gz ;;
+    gentle) VCF=04_bcftools/joint_gentle.vcf.gz ;;
+    stringent) VCF=04_bcftools/joint_stringent.vcf.gz ;;
+  esac
+  bcftools stats "$VCF" > 04_bcftools/joint_${TYPE}.stats.txt
+done
+```
 
 ### Results
 
-| Sample | Gentle VCF records | Stringent VCF records |
-|---|---:|---:|
-| A | 4,862 | 4,719 |
-| B | 1,748 | 37 |
-| C | 4,861 | 4,580 |
-| D | 4,862 | 4,687 |
+**Gentle filtering statistics report:**
 
-*These are retained VCF records, not necessarily non-reference genotype calls. Some retained records have genotype `0/0`.*
+`/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/joint_gentle.stats.txt`
 
-### Observations
+**Stringent filtering statistics report:**
 
-Samples A, C, and D retained most records after gentle filtering, while stringent filtering removed more records. Sample B showed the greatest loss: 1,748 gentle records and only 37 stringent records. Sample B has approximately 4× mean depth, so many positions fail the 10× minimum depth used by the stringent filter. This shows that filtering criteria must be interpreted in the context of coverage.
+`/lustre/isaac24/proj/UTK0505/jsomani/test2/04_bcftools/joint_stringent.stats.txt`
 
----
+| VCF | Number of SNPs |
+| --- | ---: |
+| Raw | 4,898 |
+| Gentle | 4,862 |
+| Stringent | 4,749 |
+
+Gentle filtering removed 36 SNP records, whereas stringent filtering removed 149 records compared with the raw joint VCF. Stringent filtering was more restrictive, but whether these exclusions improved accuracy must be evaluated against the truth set.
 
 ## Step 6: Evaluation Against the Truth Set
 
 ### Commands
 
-I used the provided `evaluate_snps_v4.py` program to evaluate raw joint calls and the separately filtered calls against the truth set of 5,000 SNPs per sample.
+Used the provided evaluation script to compare my SNP calls against the truth dataset containing 5,000 known SNPs per sample.
 
-**Evaluate the raw joint VCF:**
+**Create the evaluation script**
 
 ```bash
 mkdir -p 05_evaluation
-python check/evaluate_snps_v4.py \
-  --truth check/truth_snps.vcf \
-  --calls 04_bcftools/joint_samples.vcf.gz \
-  --outdir 05_evaluation \
-  --label joint_samples \
-  --tag raw \
-  --all-samples \
-  --depth-vcf 04_bcftools/joint_samples.vcf.gz
+nano 05_evaluation/05_evaluate_joint_snps.sh
 ```
 
-**Create the filtered evaluation script:**
-
-```bash
-nano 05_evaluation/06_evaluate_filtered.sh
-```
+**The script content**
 
 ```bash
 #!/bin/bash
 set -e
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
-for SAMPLE in A B C D
-do
-    for TYPE in gentle stringent
-    do
-        python check/evaluate_snps_v4.py \
-          --truth check/truth_snps.vcf \
-          --calls 04_bcftools/Sample_${SAMPLE}.${TYPE}.vcf.gz \
-          --outdir 05_evaluation \
-          --label Sample_${SAMPLE} \
-          --tag ${TYPE} \
-          --sample "03_bwamem2/Sample_${SAMPLE}.sorted.bam" \
-          --depth-vcf 04_bcftools/Sample_${SAMPLE}.vcf.gz \
-          --bam 03_bwamem2/Sample_${SAMPLE}.sorted.bam
-    done
+# Evaluate raw, gentle, and stringent joint VCFs for all samples.
+for TYPE in raw gentle stringent; do
+  case "$TYPE" in
+    raw) VCF=04_bcftools/joint_samples.vcf.gz ;;
+    gentle) VCF=04_bcftools/joint_gentle.vcf.gz ;;
+    stringent) VCF=04_bcftools/joint_stringent.vcf.gz ;;
+  esac
+  python check/evaluate_snps_v4.py \
+    --truth check/truth_snps.vcf \
+    --calls "$VCF" \
+    --all-samples \
+    --tag "$TYPE" \
+    --label joint_samples \
+    --outdir 05_evaluation \
+    --depth-vcf 04_bcftools/joint_samples.vcf.gz
 done
 ```
 
+**Run the script**
+
 ```bash
-bash 05_evaluation/06_evaluate_filtered.sh
-cat 05_evaluation/summary_all_runs.tsv
+bash 05_evaluation/05_evaluate_joint_snps.sh
 ```
 
-### Results: Raw SNP Detection
+**Display the last 12 evaluation results:**
 
-| Sample | TP | FP | FN | Precision | Recall | F1 |
-|---|---:|---:|---:|---:|---:|---:|
-| A | 4,858 | 0 | 142 | 1.0000 | 0.9716 | 0.9856 |
-| B | 4,426 | 22 | 574 | 0.9951 | 0.8852 | 0.9369 |
-| C | 4,862 | 0 | 138 | 1.0000 | 0.9724 | 0.9860 |
-| D | 4,844 | 11 | 156 | 0.9977 | 0.9688 | 0.9831 |
+```bash
+tail -n 12 05_evaluation/summary_all_runs.tsv
+```
 
-### Results: Raw Genotyping Accuracy
+## Directory structure
 
-| Metric | A | B | C | D |
-|---|---:|---:|---:|---:|
-| Heterozygous recall | 0.9689 | 0.8368 | 0.9702 | 0.9641 |
-| Homozygous-alt recall | 0.9756 | 0.9550 | 0.9756 | 0.9756 |
-| Genotype concordance | 0.9996 | 0.9173 | 0.9996 | 0.9981 |
-| Reference dropout | 2 | 366 | 2 | 9 |
-| Allelic dropout | 92 | 482 | 88 | 106 |
-| Indels | 0 | 0 | 0 | 0 |
-
-### Results: Raw, Gentle, and Stringent Calls
-
-| Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
-|---|---|---:|---:|---:|---:|---:|---:|
-| A | raw | 4,858 | 0 | 142 | 1.0000 | 0.9716 | 0.9856 |
-| A | gentle | 4,855 | 0 | 145 | 1.0000 | 0.9710 | 0.9853 |
-| A | stringent | 4,717 | 0 | 283 | 1.0000 | 0.9434 | 0.9709 |
-| B | raw | 4,426 | 22 | 574 | 0.9951 | 0.8852 | 0.9369 |
-| B | gentle | 1,721 | 0 | 3,279 | 1.0000 | 0.3442 | 0.5121 |
-| B | stringent | 37 | 0 | 4,963 | 1.0000 | 0.0074 | 0.0147 |
-| C | raw | 4,862 | 0 | 138 | 1.0000 | 0.9724 | 0.9860 |
-| C | gentle | 4,856 | 0 | 144 | 1.0000 | 0.9712 | 0.9854 |
-| C | stringent | 4,580 | 0 | 420 | 1.0000 | 0.9160 | 0.9562 |
-| D | raw | 4,844 | 11 | 156 | 0.9977 | 0.9688 | 0.9831 |
-| D | gentle | 4,841 | 1 | 159 | 0.9998 | 0.9682 | 0.9837 |
-| D | stringent | 4,674 | 0 | 326 | 1.0000 | 0.9348 | 0.9663 |
-
-### Observations
-
-**Sample A:** Raw calling detected 4,858 true positives and no false positives, with F1 = 0.9856. Gentle filtering made little difference; stringent filtering lowered recall without improving precision.
-
-**Sample B:** Raw joint calling detected 4,426 true positives, compared with 3,728 in the earlier separately called analysis. However, low depth (about 4×) continued to affect genotyping: genotype concordance was 0.9173, with 366 reference-dropout and 482 allelic-dropout events. Gentle filtering reduced recall to 0.3442, and stringent filtering reduced it to 0.0074 because many positions failed the depth requirement.
-
-**Sample C:** Raw calling detected 4,862 true positives with no false positives (F1 = 0.9860). The result remained similar after gentle filtering, but stringent filtering removed additional true SNPs.
-
-**Sample D:** The correction to trimming restored mean depth to 19.1272×. Raw joint calling detected 4,844 true positives, compared with only 2 in the previous analysis. Gentle filtering slightly improved F1 from 0.9831 to 0.9837; stringent filtering reduced recall.
-
-Overall, filtering reduced false positives in Samples B and D but also removed many true SNPs, especially in low-coverage Sample B. These results demonstrate why filtering thresholds and sequencing depth must be considered together.
-
----
-
-## Directory Structure
-
-**Generate an updated directory listing after completing the corrected workflow:**
+From my `test2` analysis folder, I generated the directory structure using:
 
 ```bash
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
 tree . > directory_structure.txt
+cat directory_structure.txt
 ```
 
-The key output files in the corrected analysis are:
-
-```text
-01_fastqc/multiqc_report.html
-02_fastp/02_run_fastp.sh
-02_fastp/trimmed/
-02_fastp/reports/
-02_fastp/trimmed_qc/multiqc_report.html
-03_bwamem2/03_run_alignment.sh
-03_bwamem2/03_run_stats.sh
-03_bwamem2/Sample_A.sorted.bam
-03_bwamem2/Sample_B.sorted.bam
-03_bwamem2/Sample_C.sorted.bam
-03_bwamem2/Sample_D.sorted.bam
-03_bwamem2/multiqc_report.html
-04_bcftools/04_joint_call.sh
-04_bcftools/joint_samples.vcf.gz
-04_bcftools/05_extract_samples.sh
-04_bcftools/05_filter_snps.sh
-04_bcftools/Sample_A.gentle.vcf.gz
-04_bcftools/Sample_A.stringent.vcf.gz
-04_bcftools/Sample_B.gentle.vcf.gz
-04_bcftools/Sample_B.stringent.vcf.gz
-04_bcftools/Sample_C.gentle.vcf.gz
-04_bcftools/Sample_C.stringent.vcf.gz
-04_bcftools/Sample_D.gentle.vcf.gz
-04_bcftools/Sample_D.stringent.vcf.gz
-05_evaluation/06_evaluate_filtered.sh
-05_evaluation/summary_all_runs.tsv
-check/truth_snps.vcf
-check/evaluate_snps_v4.py
-```
-
-This is a list of important files, not a full `tree` output. The complete current tree should be generated directly from Sphinx so that no obsolete paths are presented as current.
-
----
+**[Paste the updated `tree .` output here. The original tree was generated before joint calling and no longer represents the current analysis files.]**
 
 ## Results
 
 | Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
-|---|---|---:|---:|---:|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | A | raw | 4858 | 0 | 142 | 1.0000 | 0.9716 | 0.9856 |
 | A | gentle | 4855 | 0 | 145 | 1.0000 | 0.9710 | 0.9853 |
-| A | stringent | 4717 | 0 | 283 | 1.0000 | 0.9434 | 0.9709 |
+| A | strict | 4747 | 0 | 253 | 1.0000 | 0.9494 | 0.9740 |
 | B | raw | 4426 | 22 | 574 | 0.9951 | 0.8852 | 0.9369 |
-| B | gentle | 1721 | 0 | 3279 | 1.0000 | 0.3442 | 0.5121 |
-| B | stringent | 37 | 0 | 4963 | 1.0000 | 0.0074 | 0.0147 |
+| B | gentle | 4422 | 0 | 578 | 1.0000 | 0.8844 | 0.9387 |
+| B | strict | 4327 | 0 | 673 | 1.0000 | 0.8654 | 0.9278 |
 | C | raw | 4862 | 0 | 138 | 1.0000 | 0.9724 | 0.9860 |
-| C | gentle | 4856 | 0 | 144 | 1.0000 | 0.9712 | 0.9854 |
-| C | stringent | 4580 | 0 | 420 | 1.0000 | 0.9160 | 0.9562 |
+| C | gentle | 4857 | 0 | 143 | 1.0000 | 0.9714 | 0.9855 |
+| C | strict | 4747 | 0 | 253 | 1.0000 | 0.9494 | 0.9740 |
 | D | raw | 4844 | 11 | 156 | 0.9977 | 0.9688 | 0.9831 |
 | D | gentle | 4841 | 1 | 159 | 0.9998 | 0.9682 | 0.9837 |
-| D | stringent | 4674 | 0 | 326 | 1.0000 | 0.9348 | 0.9663 |
+| D | strict | 4736 | 0 | 264 | 1.0000 | 0.9472 | 0.9729 |
+
+The evaluation showed that Samples A and C had the highest accuracy. Sample B had lower recall due to limited sequencing depth. Gentle filtering eliminated the 22 false positives in Sample B and reduced Sample D's false positives from 11 to 1, with small increases in false negatives. Stringent filtering removed more true variants and lowered recall across all four samples.
+
+### Additional evaluation metrics requested by the script
+
+| Sample | Filter | Recall het | Recall hom-alt | GT concordance | Ref dropout | Allelic dropout | Indels |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | raw | 0.9689 | 0.9756 | 0.9996 | 2 | 92 | 0 |
+| A | gentle | 0.9682 | 0.9751 | 0.9996 | 2 | 94 | 0 |
+| A | strict | 0.9469 | 0.9531 | 1.0000 | 0 | 157 | 0 |
+| B | raw | 0.8368 | 0.9550 | 0.9173 | 366 | 482 | 0 |
+| B | gentle | 0.8358 | 0.9545 | 0.9172 | 366 | 485 | 0 |
+| B | strict | 0.8182 | 0.9335 | 0.9177 | 356 | 537 | 0 |
+| C | raw | 0.9702 | 0.9756 | 0.9996 | 2 | 88 | 0 |
+| C | gentle | 0.9689 | 0.9751 | 0.9996 | 2 | 92 | 0 |
+| C | strict | 0.9469 | 0.9531 | 0.9998 | 1 | 157 | 0 |
+| D | raw | 0.9641 | 0.9756 | 0.9981 | 9 | 106 | 0 |
+| D | gentle | 0.9634 | 0.9751 | 0.9981 | 9 | 108 | 0 |
+| D | strict | 0.9431 | 0.9531 | 0.9985 | 7 | 168 | 0 |
+
+The lower heterozygous recall and higher dropout values in Sample B are consistent with its low coverage. All evaluated SNP sets reported zero indels.
 
 ## Assignment Analysis - Questions to Answer
 
 ### How did samples differ from each other in read count versus read quality? Why does each matter for SNP calling?
 
-Sample A had 1,609,300 reads (R1 + R2), no major quality problem, and approximately 20× mean depth. Sample B had only 321,860 reads, producing about 4× depth despite generally good read quality. Sample C had adapter and poly-G contamination; trimming removed unwanted sequences, and its corrected mean depth was about 16.44×. Sample D had the same original read count as A and C but low base-call quality. My first trimming settings removed nearly all Sample D reads, leaving 0.0042× depth. After correcting trimming, its depth increased to 19.1272×.
-
-Read count affects how often each position is sequenced. Low depth makes it difficult to distinguish heterozygous genotypes and can cause true SNPs to be missed. Read quality affects confidence in each observed base; sequencing errors can create false-positive calls or incorrect genotypes. Sample B illustrates the effect of low read count, while Sample D illustrates the effect of low read quality and overly aggressive trimming.
+Samples A, B, C, and D differed in both the number of reads and their sequencing quality. Sample A had a high number of good-quality reads and approximately 20× sequencing depth. Sample B had fewer reads, resulting in only about 4× depth, even though its reads were generally of good quality. Sample C initially contained adapter contamination and poly-G sequences, but trimming improved its quality and it retained approximately 16.4× depth. Sample D had very poor read quality, but after correcting the trimming settings to avoid excessive read removal, it retained approximately 19.13× depth. Read count is important because sufficient coverage is needed to identify SNPs reliably, particularly heterozygous SNPs. Read quality is also important because sequencing errors can lead to incorrect SNP calls. These results show that both read quantity and read quality are important for accurate variant calling.
 
 ### What are the relative merits and drawbacks of filtering?
 
-Filtering can remove low-confidence calls and reduce false positives, but it can also remove true variants and increase false negatives. In Sample B, raw joint calling detected 4,426 true positives and 22 false positives. Gentle filtering removed the false positives but retained only 1,721 true positives; stringent filtering retained just 37. The strong reduction is consistent with its approximately 4× mean depth and the minimum-depth thresholds of 5× and 10×. Samples A and C already had no false positives in the raw calls, so filtering mainly reduced recall. Sample D's gentle filtering reduced false positives from 11 to 1 while losing only three true positives, slightly improving its F1 score. Thus, stricter filtering is not automatically better, particularly for low-depth samples.
+Filtering can improve SNP-calling accuracy by removing low-quality variants and reducing false positives. However, it can also remove true SNPs and increase false negatives. This was particularly clear in Sample B, where raw joint calling identified 4,426 true SNPs but also produced 22 false positives. Gentle filtering removed all false positives, but the number of correctly detected SNPs decreased slightly to 4,422. Stringent filtering reduced this number further to 4,327. In Samples A and C, raw calling already had high precision, so additional filtering mainly removed true variants without improving precision. Sample D also benefited slightly from gentle filtering, which reduced false positives from 11 to 1, but stringent filtering increased false negatives. Therefore, filtering is useful when low-quality calls produce false positives, but overly strict thresholds can be harmful when they remove true SNPs. The filtering thresholds should be selected based on the characteristics of the sequencing data rather than applying the same strict thresholds to every dataset.
 
 ### Pick two false negatives and two false positives.
 
-**Needs actual genomic coordinates from the evaluation output. Do not invent these examples.** Select two entries from the corrected `05_evaluation/Sample_B_raw_false_negatives.tsv` or `Sample_D_raw_false_negatives.tsv`, and two entries from `05_evaluation/Sample_B_raw_false_positives.tsv` or `Sample_D_raw_false_positives.tsv`. Report the chromosome, position, expected/called genotype where available, and a brief explanation based on the evidence. The relevant files were generated by the professor's evaluation script.
-
----
+**Working on it**
 
 ## AI Analysis - Pipeline Audit
 
 **Model used:** **Claude Sonnet 5 (Anthropic), accessed via the Claude web/app chat
+
 interface**
 
 **Date generated:** **September 14, 2026**
 
 **Exact prompt:** Write me a complete short-read SNP calling pipeline for a haploid fungal genome,
-starting from paired-end FASTQ files and ending with a filtered VCF file. Include all
-required steps, software and tools and command-line commands in the correct order.
-Assume I have a reference genome FASTA file and paired reads named
-sample_R1.fastq.gz and sample_R2.fastq.gz. Include read quality control, trimming if
-appropriate, reference preparation, read alignment, BAM processing, variant calling
-with the correct haploid ploidy setting and SNP filtering. Make the pipeline complete
-and directly runnable on a Linux command line. Do not omit commands or replace
-them with descriptions. 
 
+starting from paired-end FASTQ files and ending with a filtered VCF file. Include all
+
+required steps, software and tools and command-line commands in the correct order.
+
+Assume I have a reference genome FASTA file and paired reads named
+
+sample_R1.fastq.gz and sample_R2.fastq.gz. Include read quality control, trimming if
+
+appropriate, reference preparation, read alignment, BAM processing, variant calling
+
+with the correct haploid ploidy setting and SNP filtering. Make the pipeline complete
+
+and directly runnable on a Linux command line. Do not omit commands or replace
+
+them with descriptions.&#x20;
 
 ### Three things it got right
 
