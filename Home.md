@@ -96,7 +96,7 @@ done
 multiqc . -o .
 ```
 
-**Execute the Bash script.**
+**Run the Bash script.**
 
 ```bash
 bash 01_run_fastqc.sh
@@ -166,7 +166,8 @@ mkdir 02_fastp/trimmed 02_fastp/reports 02_fastp/trimmed_qc
 nano 02_fastp/02_run_fastp.sh
 ```
 
-**The following script uses a loop to process Samples A, B, C, and D. Paired-end adapter detection and poly-G trimming were enabled. Quality filtering was applied with a Phred quality threshold of 20 and a minimum read length of 30 bp.**
+**The following script uses a loop to process Samples A, B, C, and D. Paired-end adapter detection and poly-G trimming were enabled.
+**Script content:**
 
 ```bash
 #!/bin/bash
@@ -174,52 +175,48 @@ set -e
 
 cd /lustre/isaac24/proj/UTK0505/jsomani/test2
 
+mkdir -p 02_fastp/trimmed 02_fastp/reports
+
 for SAMPLE in A B C D
 do
     fastp \
-        -i raw_data/Sample_${SAMPLE}_R1.fastq.gz \
-        -I raw_data/Sample_${SAMPLE}_R2.fastq.gz \
-        -o 02_fastp/trimmed/Sample_${SAMPLE}_R1.trimmed.fastq.gz \
-        -O 02_fastp/trimmed/Sample_${SAMPLE}_R2.trimmed.fastq.gz \
-        --detect_adapter_for_pe \
-        --trim_poly_g \
-        --qualified_quality_phred 20 \
-        --length_required 30 \
-        --thread 2 \
-        --html 02_fastp/reports/Sample_${SAMPLE}.fastp.html \
-        --json 02_fastp/reports/Sample_${SAMPLE}.fastp.json
+      -i raw_data/Sample_${SAMPLE}_R1.fastq.gz \
+      -I raw_data/Sample_${SAMPLE}_R2.fastq.gz \
+      -o 02_fastp/trimmed/Sample_${SAMPLE}_R1.trimmed.fastq.gz \
+      -O 02_fastp/trimmed/Sample_${SAMPLE}_R2.trimmed.fastq.gz \
+      --detect_adapter_for_pe \
+      --trim_poly_g \
+      --disable_quality_filtering \
+      --disable_length_filtering \
+      --thread 2 \
+      --html 02_fastp/reports/Sample_${SAMPLE}.fastp.html \
+      --json 02_fastp/reports/Sample_${SAMPLE}.fastp.json
 done
 ```
 
-**Execute the fastp script.**
+**Run the script:**
 
 ```bash
 bash 02_fastp/02_run_fastp.sh
 ```
 
-**Check the trimmed FASTQ files and fastp reports.**
+**Run FastQC on the trimmed reads:**
 
 ```bash
-ls -lh 02_fastp/trimmed/
-ls -lh 02_fastp/reports/
+fastqc -t 2 02_fastp/trimmed/*.fastq.gz \
+  -o 02_fastp/trimmed_qc/
 ```
-
-**Run FastQC on the trimmed FASTQ files to examine their quality after trimming.**
-
-```bash
-fastqc -t 2 02_fastp/trimmed/*.fastq.gz -o 02_fastp/trimmed_qc/
-```
-
-**Generate a MultiQC report using only the trimmed-read FastQC results, without including the fastp JSON files.**
+**Generate the MultiQC report:**
 
 ```bash
-multiqc 02_fastp/trimmed_qc/ -o 02_fastp/trimmed_qc/
+multiqc 02_fastp/trimmed_qc/ \
+  -o 02_fastp/trimmed_qc/ -f
 ```
 
 **Move into the trimmed reads directory to calculate the exact number of reads, total bases, and average read length.**
 
 ```bash
-cd /lustre/isaac24/proj/UTK0505/jsomani/test2/02_fastp/trimmed
+cd /lustre/isaac24/proj/UTK0505/jsomani/test2/02_fastp/trimmed_qc
 ```
 
 **Count the reads, bases, and average read length for each trimmed FASTQ file.**
