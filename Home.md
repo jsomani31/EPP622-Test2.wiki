@@ -837,4 +837,47 @@ Evaluation summary report:
 | D | strict | 4736 | 0 | 264 | 1.0000 | 0.9472 | 0.9729 |
 
 
+### Assignment Analysis_ Questions to Answer
+
+###How did samples differ from each other in read count versus read quality? Why does each matter for SNP calling?
+
+Samples A, C, and D each started with 804,650 read pairs, while Sample B had only 160,930 read pairs, which is five times fewer. However, their read quality differed. Samples A and B had good quality, with 90.66% of bases having Q30 scores or higher. Sample C had slightly lower initial quality (87.71% Q30), which improved to 91.03% after filtering, with 98.01% of reads retained. Sample D had the poorest quality, with only 16.59% Q30 bases, although fastp reported 100% read retention.
+
+Read count matters because more reads generally provide higher sequencing coverage, making SNP detection more reliable, especially for heterozygous variants. Read quality matters because sequencing errors can produce false SNP calls or reduce confidence in detecting true variants. Sample B had lower SNP recall (0.8852), consistent with its lower sequencing depth. Sample D shows that having a high read count does not necessarily mean having high-quality data.
+
+Overall, both read count and read quality are important for accurate SNP calling.
+
+### What are the relative merits and drawbacks of filtering?
+
+Filtering helps improve SNP-calling accuracy by removing low-confidence variants based on quality scores, read depth, and mapping quality. Its main advantage is reducing false positives and improving the reliability of SNP calls. This is especially useful when high confidence in the identified variants is important.
+
+However, filtering also has drawbacks. Strict filtering can remove true SNPs along with false positives, increasing false negatives and reducing sensitivity. This is particularly problematic for variants supported by fewer reads or samples with low sequencing coverage.
+
+Overall, filtering involves a trade-off between precision and recall. Gentle filtering retains more potential variants but may allow some false positives, while stringent filtering increases confidence in the retained variants at the risk of missing true SNPs. The choice of filtering thresholds depends on the goals of the analysis.
+
+
+
+
+### False Negative 1 — Sample B
+
+**Sample:** B  
+**Chromosome:** NC_001133.9  
+**Position:** 8027  
+**Reference allele:** A  
+**Alternative allele:** G  
+**True genotype:** 0/1 (A/G)  
+**Called genotype:** 0/0 (A/A)  
+**Allelic depth (AD):** 3,0  
+
+**JBrowse Screenshot:**
+
+<img width="1892" height="900" alt="image" src="https://github.com/user-attachments/assets/8674fcee-4ecb-456b-8d41-2dafded06087" />
+
+**Explanation:**
+
+This SNP was classified as a false negative because the truth set identifies Sample B as heterozygous (A/G), but the SNP caller identified it as homozygous reference (A/A). The JBrowse alignment showed only three reads covering this position, all supporting the reference allele A, with no reads supporting the alternative allele G (AD = 3,0). This suggests that low sequencing coverage led to allelic dropout, causing the true heterozygous SNP to be missed.
+
+
+
+
 
