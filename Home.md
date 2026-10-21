@@ -942,4 +942,66 @@ This SNP was classified as a false positive because the variant caller identifie
 This SNP was classified as a false positive because the variant caller identified a heterozygous T/C SNP that was absent from the truth set. The JBrowse alignment showed five reads covering this position, with three supporting the reference allele T and two supporting the alternative allele C (AD = 3,2). The low read coverage and variant quality score (QUAL = 7.1) indicate a low-confidence call. Limited sequencing evidence may have contributed to the false-positive result, although the exact cause cannot be confirmed from the alignment alone.
 
 
+## AI Analysis - Pipeline Audit
 
+**Model used:** Claude Sonnet 5 (Anthropic), accessed via the Claude web/app chat interface
+
+**Date generated:** September 14, 2026
+
+**Exact prompt:**
+
+Write me a complete short-read SNP calling pipeline for a haploid fungal genome, starting from paired-end FASTQ files and ending with a filtered VCF file. Include all required steps, software and tools and command-line commands in the correct order. Assume I have a reference genome FASTA file and paired reads named sample_R1.fastq.gz and sample_R2.fastq.gz. Include read quality control, trimming if appropriate, reference preparation, read alignment, BAM processing, variant calling with the correct haploid ploidy setting and SNP filtering. Make the pipeline complete and directly runnable on a Linux command line. Do not omit commands or replace them with descriptions.
+
+### Three things it got right
+
+1. **Included the major steps of SNP calling in the correct order.** The AI started with quality control, followed by read trimming, reference preparation, alignment, BAM processing, variant calling, and SNP filtering. This follows the general workflow we learned in the labs.
+
+2. **Included quality control before and after trimming.** The pipeline used FastQC to examine sequencing quality and fastp to trim reads. Checking read quality at different stages is important because low-quality bases and adapter contamination can affect alignment and SNP calling.
+
+3. **Included important reference preparation and alignment steps.** The AI used BWA for reference indexing and alignment, samtools for BAM sorting and indexing, and included read-group information. It also recognized that ploidy needs to be considered when calling variants in a haploid organism.
+
+### Three things I did not understand and wanted to learn more about
+
+1. **GATK HaplotypeCaller versus bcftools.** The AI used GATK HaplotypeCaller and GenotypeGVCFs for variant calling. I wanted to understand how this approach differs from bcftools and what factors determine which tool is more appropriate.
+
+2. **Duplicate marking.** The AI included GATK MarkDuplicates. I wanted to understand why duplicate reads are marked, how they affect SNP calling, and whether this step is necessary for all sequencing experiments.
+
+3. **Different SNP filtering parameters.** The AI included QD, FS, MQ, MQRankSum, ReadPosRankSum, and SOR. I wanted to learn what these measurements mean, how their thresholds are selected, and whether they are appropriate for a haploid fungal genome.
+
+### How specifically would I assess the results of this pipeline for accuracy?
+
+I would first examine the FastQC and fastp reports to check sequencing quality, adapter contamination, and the number of reads retained after trimming. I would then examine the alignment statistics using samtools to evaluate mapping rates, coverage, and alignment quality.
+
+Next, I would inspect the VCF file using bcftools to check the number of SNPs, quality scores, read depth, and genotype information. I would also verify that the variant caller used the correct ploidy setting.
+
+If a reliable truth set were available, I would compare the called SNPs against it to calculate true positives, false positives, and false negatives. From these values, I would calculate precision, recall, and F1 score to evaluate the accuracy of SNP detection.
+
+I would compare the results before and after filtering to determine whether filtering improved precision without removing too many true variants. I would also use JBrowse to visually examine selected SNP positions and investigate possible sequencing errors, low coverage, or alignment problems.
+
+### What did the labs teach me that mattered for evaluating the AI-generated code?
+
+The labs taught me how the different steps of a SNP-calling pipeline are connected and why each step is necessary.
+
+I learned how to examine sequencing quality using FastQC and MultiQC, process reads using fastp, align reads to a reference genome using BWA-MEM2, process BAM files using samtools, and perform variant calling and filtering using bcftools.
+
+I also learned that sequencing depth and read quality are not the same thing. Both influence SNP calling, but in different ways. Having more reads can improve coverage, while high-quality reads help reduce uncertainty caused by sequencing errors.
+
+Another important lesson was understanding the difference between precision and recall. Filtering can remove false-positive calls, but overly stringent filtering can also remove true variants.
+
+The labs also introduced me to JBrowse, which helped me understand how to examine aligned reads and investigate why a variant might have been missed or incorrectly called.
+
+Most importantly, I learned that a pipeline completing without errors does not necessarily mean its results are accurate. Every step needs to be checked, and the final output must be evaluated.
+
+### What is the value of learning about a computational genomics task before using AI for it?
+
+Learning the fundamentals of computational genomics before using AI is important because it helps me understand what the generated commands are doing and whether they are scientifically appropriate.
+
+AI can help organize workflows, suggest tools, and explain commands, but it can also produce incorrect syntax, inappropriate parameters, or unnecessary steps.
+
+For instance, the generated pipeline includes ploidy arguments that need to be verified against the GATK version being used. It also runs the final statistics command on a file produced by an optional filtering step, which could cause the pipeline to fail if that step is skipped.
+
+Without understanding the workflow, I might overlook these problems and assume the pipeline is correct simply because it was generated by AI.
+
+Learning the task allows me to critically evaluate AI-generated code, troubleshoot errors, interpret results, and make informed decisions about the analysis.
+
+Overall, AI can make computational genomics more efficient, but understanding the underlying methods is essential for producing reliable and reproducible scientific results.
