@@ -898,6 +898,28 @@ This SNP was classified as a false negative because the truth set identifies Sam
 This SNP was classified as a false negative because the truth set identifies Sample B as heterozygous (A/G), but the SNP caller identified it as homozygous reference (A/A). The JBrowse alignment showed only two reads covering this position, both supporting the reference allele A, with no reads supporting the alternative allele G (AD = 2,0). This suggests that low sequencing coverage resulted in allelic dropout, causing the true heterozygous SNP to be missed.
 
 
+### False Positive 1 — Sample B
+
+**Sample:** B  
+**Chromosome:** NC_001136.10  
+**Position:** 139214  
+**Reference allele:** T  
+**Alternative allele:** A  
+**Called genotype:** 0/1 (T/A)  
+**Allelic depth (AD):** 4,2  
+**Read coverage:** 6×  
+**Variant quality (QUAL):** 3.4  
+
+**JBrowse Screenshot:**
+
+<img width="1742" height="826" alt="image" src="https://github.com/user-attachments/assets/0ee4bfa4-e055-4cef-b986-5e28695b1f78" />
+
+
+**Explanation:**
+
+This SNP was classified as a false positive because the variant caller identified a heterozygous T/A SNP that was not present in the truth set. The JBrowse alignment showed six reads covering this position, with four supporting the reference allele T and only two supporting the alternative allele A (AD = 4,2). The low coverage and limited alternative-allele support, together with the low variant quality score (QUAL = 3.4), suggest that this was a low-confidence SNP call. The exact source of the alternative-allele observations cannot be determined from this evidence alone.
+
+
 
 
 
