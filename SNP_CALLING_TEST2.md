@@ -4,7 +4,7 @@
 
 **Server:** Sphinx
 
-**Repository URL:** https://github.com/jsomani31/EPP622-Test2/wiki
+**Repository URL:** https://github.com/jsomani31/EPP622-Test2/wiki/SNP_CALLING_TEST2
 
 ## Setup
 
