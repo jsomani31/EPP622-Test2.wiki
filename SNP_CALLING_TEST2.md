@@ -855,10 +855,10 @@ However, filtering also has drawbacks. Strict filtering can remove true SNPs alo
 
 Overall, filtering involves a trade-off between precision and recall. Gentle filtering retains more potential variants but may allow some false positives, while stringent filtering increases confidence in the retained variants at the risk of missing true SNPs. The choice of filtering thresholds depends on the goals of the analysis.
 
+### Two false negatives and two false positives.
 
 
-
-### False Negative 1 — Sample B
+### False Negative 1: Sample B
 
 **Sample:** B  
 **Chromosome:** NC_001133.9  
@@ -878,7 +878,7 @@ Overall, filtering involves a trade-off between precision and recall. Gentle fil
 This SNP was classified as a false negative because the truth set identifies Sample B as heterozygous (A/G), but the SNP caller identified it as homozygous reference (A/A). The JBrowse alignment showed only three reads covering this position, all supporting the reference allele A, with no reads supporting the alternative allele G (AD = 3,0). This suggests that low sequencing coverage led to allelic dropout, causing the true heterozygous SNP to be missed.
 
 
-### False Negative 2 — Sample B
+### False Negative 2: Sample B
 
 **Sample:** B  
 **Chromosome:** NC_001133.9  
@@ -898,7 +898,7 @@ This SNP was classified as a false negative because the truth set identifies Sam
 This SNP was classified as a false negative because the truth set identifies Sample B as heterozygous (A/G), but the SNP caller identified it as homozygous reference (A/A). The JBrowse alignment showed only two reads covering this position, both supporting the reference allele A, with no reads supporting the alternative allele G (AD = 2,0). This suggests that low sequencing coverage resulted in allelic dropout, causing the true heterozygous SNP to be missed.
 
 
-### False Positive 1 — Sample B
+### False Positive 1: Sample B
 
 **Sample:** B  
 **Chromosome:** NC_001136.10  
@@ -921,7 +921,7 @@ This SNP was classified as a false positive because the variant caller identifie
 
 
 
-### False Positive 2 — Sample B
+### False Positive 2: Sample B
 
 **Sample:** B  
 **Chromosome:** NC_001136.10  
