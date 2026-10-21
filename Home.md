@@ -921,5 +921,25 @@ This SNP was classified as a false positive because the variant caller identifie
 
 
 
+### False Positive 2 — Sample B
+
+**Sample:** B  
+**Chromosome:** NC_001136.10  
+**Position:** 801924  
+**Reference allele:** T  
+**Alternative allele:** C  
+**Called genotype:** 0/1 (T/C)  
+**Allelic depth (AD):** 3,2  
+**Read coverage:** 5×  
+**Variant quality (QUAL):** 7.1  
+
+**JBrowse Screenshot:**
+
+<img width="1746" height="840" alt="image" src="https://github.com/user-attachments/assets/317b9dc6-b023-47bf-b632-3d89a49eb00d" />
+
+**Explanation:**
+
+This SNP was classified as a false positive because the variant caller identified a heterozygous T/C SNP that was absent from the truth set. The JBrowse alignment showed five reads covering this position, with three supporting the reference allele T and two supporting the alternative allele C (AD = 3,2). The low read coverage and variant quality score (QUAL = 7.1) indicate a low-confidence call. Limited sequencing evidence may have contributed to the false-positive result, although the exact cause cannot be confirmed from the alignment alone.
+
 
 
