@@ -878,6 +878,26 @@ Overall, filtering involves a trade-off between precision and recall. Gentle fil
 This SNP was classified as a false negative because the truth set identifies Sample B as heterozygous (A/G), but the SNP caller identified it as homozygous reference (A/A). The JBrowse alignment showed only three reads covering this position, all supporting the reference allele A, with no reads supporting the alternative allele G (AD = 3,0). This suggests that low sequencing coverage led to allelic dropout, causing the true heterozygous SNP to be missed.
 
 
+### False Negative 2 — Sample B
+
+**Sample:** B  
+**Chromosome:** NC_001133.9  
+**Position:** 23715  
+**Reference allele:** A  
+**Alternative allele:** G  
+**True genotype:** 0/1 (A/G)  
+**Called genotype:** 0/0 (A/A)  
+**Allelic depth (AD):** 2,0  
+
+**JBrowse Screenshot:**
+<img width="1817" height="875" alt="image" src="https://github.com/user-attachments/assets/46605253-0be7-4ec0-85ca-d884416b022c" />
+
+
+**Explanation:**
+
+This SNP was classified as a false negative because the truth set identifies Sample B as heterozygous (A/G), but the SNP caller identified it as homozygous reference (A/A). The JBrowse alignment showed only two reads covering this position, both supporting the reference allele A, with no reads supporting the alternative allele G (AD = 2,0). This suggests that low sequencing coverage resulted in allelic dropout, causing the true heterozygous SNP to be missed.
+
+
 
 
 
